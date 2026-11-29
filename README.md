@@ -35,3 +35,5 @@ Use two exact English query patterns through [controlled-language queries](docs/
 
 Validate a frozen session-split fixture with the [authored synthetic evaluation set](docs/EVALUATION_SET.md).
 Serve controlled-language queries locally through the [read-only HTTP API](docs/API.md).
+
+Measure the supplied synthetic zone-event workload with the [CPU profiling harness](docs/PROFILING.md).
