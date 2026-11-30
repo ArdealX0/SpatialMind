@@ -21,6 +21,15 @@ URLs are not supported. A missing optional `cv2` dependency raises
 raise `FileNotFoundError`; non-file inputs and decoder-open failures raise
 `ValueError`.
 
+Path resolution and validation happen lazily when iteration starts. Relative
+paths use the working directory at that time, not when the reader is constructed.
+The backend receives the validated, resolved absolute path, so a local filename
+such as `file:clip.webm` is not passed as a bare protocol-like string. The public
+`reader.path` retains the caller's path spelling. Symlinks are followed; callers
+must control the working directory, symlink targets and the directory tree used
+for trusted media. No trusted-root restriction is enforced, and resolution does
+not prevent filesystem changes between validation and decoder open.
+
 Each `SourceFrame` contains a zero-based decode-order `index`, an integer
 `t_ms`, and the decoded `image`. It is **not** an object observation: no object
 ID, tracklet, label, region, mask or visibility is inferred. The application
@@ -71,7 +80,7 @@ A successful read with missing image data is rejected.
 
 ## Offline test backend
 
-A supplied `capture_factory` receives the local path string and returns an
+A supplied `capture_factory` receives the resolved absolute local path string and returns an
 object with `read() -> (success, image)`, `timestamp_ms() -> number` for the
 last successful frame, and `close()`. The timestamp method is called only after
 a successful read. The backend should release its own resources if its factory
