@@ -2,6 +2,8 @@
 
 Where was the blue bottle last seen? SpatialMind is a workbench video-memory project. Its first release stores timestamped observations and retrieves the latest sighting of an object with a video reference. Later milestones will derive those observations from video and test how well identity survives occlusions.
 
+Try the one-command, standard-library-only [self-contained replay demo](docs/DEMO.md): `python -S -m spatialmind.demo`. It uses embedded authored synthetic observations and a temporary database.
+
 ## Run the first slice
 
 From this directory, using Python 3.11 or newer, no dependencies or GPU required:
