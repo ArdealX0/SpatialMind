@@ -13,6 +13,10 @@ python -m spatialmind --db workbench.sqlite history bottle_01 --video workbench_
 python -m unittest discover -s tests -v
 ```
 
+The ingest command creates or migrates the database schema. All other CLI
+commands open an existing database read-only; a missing path or incompatible
+schema exits 2 without creating or migrating it.
+
 The JSONL fixture is synthetic: object IDs, labels, zones and timestamps are supplied as input. The result describes the last recorded observation, not a prediction of the object's current position. No camera, learned detector or re-identification model is wired in yet.
 
 For assigning supplied normalized image points to named regions, see [zone configuration](docs/ZONES.md).

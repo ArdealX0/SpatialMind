@@ -59,7 +59,7 @@ raise an error, never a silently truncated snapshot. The query fetches at most
 time-bounded. There is no pagination in this first version.
 
 Query values are bound SQL parameters. The snapshot function does not update
-observations or identity links. The existing CLI connection helper can still
-create/migrate a database schema when opening a path; this command is not a
-strict filesystem read-only connection mode. No images, models, depth estimates
-or real-camera measurements are involved.
+observations or identity links. The CLI opens an existing database read-only;
+a missing path or incompatible schema exits 2 without creating or migrating it.
+Use ingest to create or migrate the database before querying. No images, models,
+depth estimates or real-camera measurements are involved.
