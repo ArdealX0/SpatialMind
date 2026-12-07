@@ -170,51 +170,58 @@ def zone_changes(db, object_id, video=None, *, confirm_observations=2, max_gap_m
     """Derive confirmed zone differences; unknown locations and long gaps reset."""
     validate_event_options(confirm_observations, max_gap_ms)
     validate_event_interval(start_ms, end_ms)
-    observations = history(db, object_id, video)
-    if not observations:
+    video = _resolve_video(db, object_id, video)
+    if video is None:
         return None
-    events = []
-    baseline = candidate = None
-    candidate_count = 0
-    previous_time = None
-    for current in observations:
-        if previous_time is not None and current["t_ms"] - previous_time > max_gap_ms:
-            baseline = candidate = None
-            candidate_count = 0
-        previous_time = current["t_ms"]
-        if current["zone"] == "unknown":
-            baseline = candidate = None
-            candidate_count = 0
-            continue
-        if baseline is None or current["zone"] == baseline["zone"]:
-            baseline = current
-            candidate = None
-            candidate_count = 0
-            continue
-        if candidate is None or candidate["zone"] != current["zone"]:
-            candidate = current
-            candidate_count = 1
-        else:
-            candidate_count += 1
-        if candidate_count >= confirm_observations:
-            events.append({
-                "type": "ZONE_CHANGED",
-                "video": current["video"],
-                "object_id": current["object_id"],
-                "from_zone": baseline["zone"],
-                "to_zone": current["zone"],
-                "before_t_ms": baseline["t_ms"],
-                "after_t_ms": candidate["t_ms"],
-                "confirmed_t_ms": current["t_ms"],
-            })
-            baseline = current
-            candidate = None
-            candidate_count = 0
-    return [
-        event for event in events
-        if (start_ms is None or event["confirmed_t_ms"] >= start_ms)
-        and (end_ms is None or event["confirmed_t_ms"] <= end_ms)
-    ]
+    rows = db.execute("""
+        SELECT video, object_id, t_ms, zone FROM observations
+        WHERE video=? AND object_id=? ORDER BY t_ms ASC
+    """, (video, object_id))
+    observed = False
+    try:
+        events = []
+        baseline = candidate = None
+        candidate_count = 0
+        previous_time = None
+        for current in rows:
+            observed = True
+            if previous_time is not None and current["t_ms"] - previous_time > max_gap_ms:
+                baseline = candidate = None
+                candidate_count = 0
+            previous_time = current["t_ms"]
+            if current["zone"] == "unknown":
+                baseline = candidate = None
+                candidate_count = 0
+                continue
+            if baseline is None or current["zone"] == baseline["zone"]:
+                baseline = current
+                candidate = None
+                candidate_count = 0
+                continue
+            if candidate is None or candidate["zone"] != current["zone"]:
+                candidate = current
+                candidate_count = 1
+            else:
+                candidate_count += 1
+            if candidate_count >= confirm_observations:
+                if ((start_ms is None or current["t_ms"] >= start_ms)
+                        and (end_ms is None or current["t_ms"] <= end_ms)):
+                    events.append({
+                        "type": "ZONE_CHANGED",
+                        "video": current["video"],
+                        "object_id": current["object_id"],
+                        "from_zone": baseline["zone"],
+                        "to_zone": current["zone"],
+                        "before_t_ms": baseline["t_ms"],
+                        "after_t_ms": candidate["t_ms"],
+                        "confirmed_t_ms": current["t_ms"],
+                    })
+                baseline = current
+                candidate = None
+                candidate_count = 0
+        return events if observed else None
+    finally:
+        rows.close()
 
 
 
