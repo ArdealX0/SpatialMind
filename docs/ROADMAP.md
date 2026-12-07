@@ -2,7 +2,7 @@
 
 November 3 – December 2, 2026 (America/Toronto). This is a plan, not a list of completed features. The month aims to answer “where was this object last observed?” and “when did it change zones?” for one fixed camera, with source timestamps. It is the first increment of the longer research project.
 
-One small, reviewable increment per day. Read the latest log and repository state first; if an earlier milestone slipped, resume it before taking the next dependency. When a run cannot deliver a meaningful change, record the blocker and next action rather than manufacturing a commit. Never backdate commits. Use actual, approved test footage; never commit private recordings, credentials, weights, or generated databases.
+Each row is one small, testable increment. If a milestone slips, finish it before starting anything that depends on it. Use only approved test footage, and never commit private recordings, credentials, model weights or generated databases.
 
 | Day | Toronto date | Increment | Acceptance evidence |
 |---:|---|---|---|
@@ -41,5 +41,3 @@ One small, reviewable increment per day. Read the latest log and repository stat
 
 - The fixture demonstrates storage and querying, **not** perception. Report synthetic and camera-derived results separately. If video, GPU or checkpoint access is unavailable, continue the CPU/replay path and record perception as blocked.
 - Reserve depth in metres, general VLM reasoning, robotics and cross-camera identity for later milestones. No “real-time” or metric claims without measured evidence.
-- For changes spanning roles, development owns implementation, testing checks positive/negative cases, QA reproduces user-visible behavior and security reviews the relevant inputs and permissions. Let the coordinator integrate one coherent change after resolving findings.
-- For each accepted increment log test evidence, the actual commit/PR link when available, and the next decision. Mirror to Notion after access to the destination is confirmed. Never count a local commit as a GitHub push or an attempted sync as a successful Notion update.
