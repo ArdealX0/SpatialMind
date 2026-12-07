@@ -55,11 +55,15 @@ class VideoReader:
 
     def frames(self) -> Iterator[SourceFrame]:
         """Yield frames lazily; close this iterator explicitly if stopping early."""
-        if not self.path.exists():
-            raise FileNotFoundError("video file does not exist")
-        if not self.path.is_file():
+        try:
+            local_path = self.path.resolve(strict=True)
+        except FileNotFoundError as exc:
+            raise FileNotFoundError("video file does not exist") from exc
+        except RuntimeError as exc:
+            raise ValueError("video input path could not be resolved") from exc
+        if not local_path.is_file():
             raise ValueError("video input must be a local regular file")
-        capture = self.capture_factory(str(self.path))
+        capture = self.capture_factory(str(local_path))
         previous_source = previous_ms = None
         index = 0
         try:
