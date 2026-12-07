@@ -1,5 +1,6 @@
 """CLI reads must never create, migrate, or otherwise modify the database."""
 import json
+from contextlib import closing
 import sqlite3
 import subprocess
 import sys
@@ -47,7 +48,7 @@ class ReadOnlyCLITests(unittest.TestCase):
     def test_valid_database_reads_preserve_bytes_schema_and_tracklet_data(self):
         self.seed(self.db)
         original_bytes = self.db.read_bytes()
-        with sqlite3.connect(self.db) as connection:
+        with closing(sqlite3.connect(self.db)) as connection:
             original_schema = connection.execute(
                 "SELECT type,name,sql FROM sqlite_master ORDER BY type,name").fetchall()
             original_row = connection.execute(
@@ -69,7 +70,7 @@ class ReadOnlyCLITests(unittest.TestCase):
                 else:
                     self.assertEqual(value["objects"][0]["observation"]["tracklet_id"], "track-1")
                 self.assertEqual(self.db.read_bytes(), original_bytes)
-        with sqlite3.connect(self.db) as connection:
+        with closing(sqlite3.connect(self.db)) as connection:
             self.assertEqual(connection.execute(
                 "SELECT type,name,sql FROM sqlite_master ORDER BY type,name").fetchall(), original_schema)
             self.assertEqual(connection.execute(
@@ -89,7 +90,7 @@ class ReadOnlyCLITests(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout)["objects"], [])
 
     def test_incompatible_legacy_schema_is_not_migrated_by_reads(self):
-        with sqlite3.connect(self.db) as connection:
+        with closing(sqlite3.connect(self.db)) as connection:
             connection.execute("CREATE TABLE observations (legacy_value TEXT)")
         before = self.db.read_bytes()
         for args in self.reads(self.db):
@@ -98,7 +99,7 @@ class ReadOnlyCLITests(unittest.TestCase):
                 self.assertEqual(result.returncode, 2, result.stderr)
                 self.assertEqual(result.stdout, "")
                 self.assertEqual(self.db.read_bytes(), before)
-                with sqlite3.connect(self.db) as connection:
+                with closing(sqlite3.connect(self.db)) as connection:
                     self.assertEqual(connection.execute("PRAGMA table_info(observations)").fetchall()[1:], [])
                     self.assertEqual(connection.execute(
                         "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").fetchall(),

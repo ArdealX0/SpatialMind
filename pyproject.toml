@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spatialmind"
+version = "0.1.0"
+description = "Object-centric, timestamped memory for video observations"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Anurag Aggarwal" }]
+dependencies = []
+
+[project.optional-dependencies]
+video = ["opencv-python"]
+
+[project.scripts]
+spatialmind = "spatialmind.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/ArdealX0/SpatialMind"
+
+[tool.setuptools]
+packages = ["spatialmind"]
