@@ -49,7 +49,18 @@ def main(argv=None):
                                  start_ms=args.start_ms, end_ms=args.end_ms)
         if args.command == "snapshot":
             validate_snapshot_options(args.video, args.at_ms)
-        with closing(connect(args.db)) as db:
+        if args.command == "ingest":
+            connection = connect(args.db)
+        else:
+            # Escape filename delimiters before adding SQLite's read-only mode.
+            try:
+                database_path = Path(args.db).resolve()
+            except RuntimeError as exc:
+                raise OSError(str(exc)) from exc
+            database_uri = database_path.as_uri() + "?mode=ro"
+            connection = sqlite3.connect(database_uri, uri=True)
+            connection.row_factory = sqlite3.Row
+        with closing(connection) as db:
             if args.command == "ingest":
                 with args.file.open("rb") as stream:
                     result = ingest(db, stream)
